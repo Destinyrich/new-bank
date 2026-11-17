@@ -1,0 +1,72 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('users', function (Blueprint $table) {
+            $table->id();
+            $table->string('firstname');
+            $table->string('lastname');
+            $table->string('username')->unique();
+            $table->string('email')->unique();
+            $table->string('mobile', 30)->nullable();
+            $table->string('country')->nullable();
+            $table->string('state')->nullable();
+            $table->string('city')->nullable();
+            $table->string('zip', 20)->nullable();
+            $table->text('address')->nullable();
+            $table->string('national_id', 50)->nullable();
+            $table->date('dob')->nullable();
+            $table->string('image')->nullable();
+            $table->string('account_number', 30)->unique();
+            $table->string('password');
+            $table->string('pin');
+            $table->decimal('balance', 18, 2)->default(0);
+            $table->unsignedBigInteger('ref_by')->nullable()->index();
+            $table->boolean('status')->default(true);
+            $table->boolean('ev')->default(false);
+            $table->boolean('sv')->default(false);
+            $table->boolean('profile_complete')->default(false);
+            $table->boolean('kyc_verified')->default(false);
+            $table->string('two_fa_secret')->nullable();
+            $table->boolean('two_fa_enabled')->default(false);
+            $table->string('provider')->nullable();
+            $table->string('provider_id')->nullable();
+            $table->rememberToken();
+            $table->timestamps();
+        });
+
+        Schema::create('password_reset_tokens', function (Blueprint $table) {
+            $table->string('email')->primary();
+            $table->string('token');
+            $table->timestamp('created_at')->nullable();
+        });
+
+        Schema::create('sessions', function (Blueprint $table) {
+            $table->string('id')->primary();
+            $table->foreignId('user_id')->nullable()->index();
+            $table->string('ip_address', 45)->nullable();
+            $table->text('user_agent')->nullable();
+            $table->longText('payload');
+            $table->integer('last_activity')->index();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('users');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('sessions');
+    }
+};
